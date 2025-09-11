@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From "Pay Attention" to "Pay An Effort"</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            background: linear-gradient(45deg, #64ffda, #bb86fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .slide h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: #64ffda;
+        }
+        
+        .slide p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 800px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #b3b3b3;
+        }
+        
+        .network-container {
+            width: 800px;
+            height: 500px;
+            position: relative;
+            margin: 20px auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px solid rgba(100, 255, 218, 0.2);
+        }
+        
+        .word {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .word-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #64ffda, #4fc3f7);
+            border: 3px solid #64ffda;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #0a0a1a;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .word-label {
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .word.context .word-circle {
+            background: radial-gradient(circle, #bb86fc, #9c27b0);
+            border-color: #bb86fc;
+            box-shadow: 0 0 15px rgba(187, 134, 252, 0.3);
+        }
+        
+        .word-circle.throb {
+            animation: throb 1s infinite;
+        }
+        
+        .word-circle.disinhibited {
+            background: radial-gradient(circle, #ffeb3b, #ffc107);
+            border-color: #ffeb3b;
+            box-shadow: 0 0 25px #ffeb3b;
+            animation: glow 2s infinite;
+        }
+        
+        .word-circle.novel {
+            background: radial-gradient(circle, #4caf50, #388e3c);
+            border-color: #4caf50;
+            box-shadow: 0 0 30px #4caf50;
+            animation: emerge 2s infinite;
+        }
+        
+        @keyframes throb {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 15px currentColor;
+            }
+            50% { 
+                transform: scale(1.3);
+                box-shadow: 0 0 30px currentColor, 0 0 50px currentColor;
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 25px #ffeb3b; }
+            50% { box-shadow: 0 0 40px #ffeb3b, 0 0 60px #ffeb3b; }
+        }
+        
+        @keyframes emerge {
+            0%, 100% { 
+                transform: scale(1.2);
+                box-shadow: 0 0 30px #4caf50;
+            }
+            50% { 
+                transform: scale(1.4);
+                box-shadow: 0 0 50px #4caf50, 0 0 70px #4caf50;
+            }
+        }
+        
+        .connection {
+            position: absolute;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #64ffda, transparent);
+            transform-origin: left center;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+        
+        .connection.active {
+            background: linear-gradient(90deg, transparent, #ffeb3b, transparent);
+            height: 6px;
+            opacity: 1;
+            box-shadow: 0 0 15px #ffeb3b;
+            animation: flow 2s ease-in-out;
+        }
+        
+        .connection.novel {
+            background: linear-gradient(90deg, transparent, #4caf50, transparent);
+            height: 8px;
+            box-shadow: 0 0 20px #4caf50;
+            animation: flow 3s ease-in-out infinite;
+        }
+        
+        @keyframes flow {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .disinhibition-hole {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 4px dashed #ffeb3b;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 235, 59, 0.1), rgba(255, 235, 59, 0.3), transparent);
+            animation: hole-appear 1s ease-out;
+        }
+        
+        @keyframes hole-appear {
+            0% { 
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% { 
+                transform: scale(1);
+                opacity: 0.6;
+            }
+        }
+        
+        .background-activation {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #64ffda, #4fc3f7);
+            animation: flow-to-center 3s ease-out forwards;
+        }
+        
+        @keyframes flow-to-center {
+            0% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% { 
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .step-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #64ffda;
+            max-width: 300px;
+        }
+        
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #64ffda, #4fc3f7);
+            border: none;
+            border-radius: 25px;
+            color: #0a0a1a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(100, 255, 218, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .slide-indicator {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            color: #64ffda;
+            font-size: 1.2rem;
+            z-index: 1000;
+        }
+        
+        .sequence-display {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 40px;
+            border-radius: 15px;
+            border: 2px solid #4caf50;
+            color: #4caf50;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .sequence-display.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-indicator">
+            <span id="current-slide">1</span> / <span id="total-slides">6</span>
+        </div>
+        
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>From "Pay Attention" to "Pay An Effort"</h1>
+            <p>How shared contexts create novel but grounded language sequences</p>
+            <div style="margin-top: 2rem; font-size: 1rem; color: #64ffda; text-align: left; max-width: 600px;">
+                <p><strong>The Network Fragment:</strong></p>
+                <pre style="font-family: monospace; color: #bb86fc; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px;">
+            attention
+          /
+      pay
+    /     \
+(?)         a call
+    \     /
+      make
+          \
+            an effort</pre>
+                <p style="margin-top: 1rem; color: #b3b3b3;">We'll trace how "pay" can access "make's" context through their shared connection to "a call"</p>
+            </div>
+        </div>
+        
+        <!-- Slide 2: Network Structure -->
+        <div class="slide">
+            <h2>Step 1: The Basic Network Structure</h2>
+            <p>Forward projections from "pay" and "make" to their typical contexts</p>
+            <div class="network-container" id="network1">
+                <div class="step-indicator">
+                    <strong>Network Connections:</strong><br>
+                    • pay → attention, a call<br>
+                    • make → a call, an effort<br>
+                    • Shared context: "a call"
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 3: Prompt Activation -->
+        <div class="slide">
+            <h2>Step 2: Input Prompt "Pay"</h2>
+            <p>"Pay" throbs with activation, then sends signal to "a call"</p>
+            <div class="network-container" id="network2">
+                <div class="step-indicator">
+                    <strong>Forward Activation:</strong><br>
+                    • "pay" receives input and throbs<br>
+                    • Activation flows to "a call"<br>
+                    • "a call" becomes active
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Disinhibition Hole -->
+        <div class="slide">
+            <h2>Step 3: "A Call" Creates Disinhibition Hole</h2>
+            <p>Activated "a call" creates an inhibition "hole" around "make"</p>
+            <div class="network-container" id="network3">
+                <div class="step-indicator">
+                    <strong>Disinhibition Mechanism:</strong><br>
+                    • "a call" creates inhibition hole around "make"<br>
+                    • Background activation flows into the hole<br>
+                    • "make" becomes disinhibited
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 5: Cross-Context Activation -->
+        <div class="slide">
+            <h2>Step 4: "Make" Activates "An Effort"</h2>
+            <p>Disinhibited "make" sends activation to its context "an effort"</p>
+            <div class="network-container" id="network4">
+                <div class="step-indicator">
+                    <strong>Cross-Context Access:</strong><br>
+                    • Disinhibited "make" becomes active<br>
+                    • Activation flows to "an effort"<br>
+                    • "pay" now has access to "make's" context
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: Novel Sequence -->
+        <div class="slide">
+            <h2>Step 5: Novel Sequence Emerges</h2>
+            <p>The network generates "pay an effort" - novel but contextually grounded!</p>
+            <div class="network-container" id="network5">
+                <div class="step-indicator">
+                    <strong>Novel Generation:</strong><br>
+                    • Direct path: pay → an effort<br>
+                    • Mediated by shared context "a call"<br>
+                    • Result: contextually grounded novelty
+                </div>
+                <div class="sequence-display" id="sequence-display">
+                    "pay an effort"
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button class="btn" id="prev-btn" onclick="previousSlide()" disabled>Previous</button>
+        <button class="btn" id="play-btn" onclick="playAnimation()">Play Animation</button>
+        <button class="btn" id="next-btn" onclick="nextSlide()">Next</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let totalSlides = 6;
+        let animationRunning = false;
+        let animationTimeouts = [];
+        let networksInitialized = {};
+
+        const words = {
+            pay: { x: 150, y: 250, isContext: false },
+            make: { x: 150, y: 350, isContext: false },
+            attention: { x: 400, y: 150, isContext: true },
+            'a call': { x: 400, y: 300, isContext: true },
+            'an effort': { x: 650, y: 350, isContext: true }
+        };
+
+        function log(message) {
+            console.log(message);
+        }
+
+        function updateSlideIndicator() {
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function createWord(name, x, y, isContext) {
+            const word = document.createElement('div');
+            word.className = 'word' + (isContext ? ' context' : '');
+            word.style.left = x + 'px';
+            word.style.top = y + 'px';
+            word.id = 'word-' + name.replace(' ', '-');
+            
+            const circle = document.createElement('div');
+            circle.className = 'word-circle';
+            
+            const label = document.createElement('div');
+            label.className = 'word-label';
+            label.textContent = name;
+            
+            word.appendChild(circle);
+            word.appendChild(label);
+            
+            return word;
+        }
+
+        function createConnection(from, to, network) {
+            const fromEl = network.querySelector('#word-' + from.replace(' ', '-'));
+            const toEl = network.querySelector('#word-' + to.replace(' ', '-'));
+            
+            if (!fromEl || !toEl) return null;
+            
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const networkRect = network.getBoundingClientRect();
+            
+            const fromX = fromRect.left - networkRect.left + 25;
+            const fromY = fromRect.top - networkRect.top + 25;
+            const toX = toRect.left - networkRect.left + 25;
+            const toY = toRect.top - networkRect.top + 25;
+            
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+            
+            const connection = document.createElement('div');
+            connection.className = 'connection';
+            connection.style.left = fromX + 'px';
+            connection.style.top = fromY + 'px';
+            connection.style.width = length + 'px';
+            connection.style.transform = `rotate(${angle}deg)`;
+            connection.id = `conn-${from.replace(' ', '-')}-${to.replace(' ', '-')}`;
+            
+            return connection;
+        }
+
+        function initializeNetwork(networkIndex) {
+            const networkId = `network${networkIndex}`;
+            const network = document.getElementById(networkId);
+            
+            if (!network || networksInitialized[networkIndex]) {
+                return;
+            }
+            
+            log(`Initializing ${networkId}...`);
+            
+            // Create word nodes
+            Object.keys(words).forEach(name => {
+                const wordData = words[name];
+                const wordEl = createWord(name, wordData.x, wordData.y, wordData.isContext);
+                network.appendChild(wordEl);
+            });
+            
+            // Create connections
+            setTimeout(() => {
+                const connections = [
+                    ['pay', 'attention'],
+                    ['pay', 'a call'],
+                    ['make', 'a call'],
+                    ['make', 'an effort']
+                ];
+                
+                connections.forEach(([from, to]) => {
+                    const conn = createConnection(from, to, network);
+                    if (conn) network.appendChild(conn);
+                });
+                
+                networksInitialized[networkIndex] = true;
+                log(`${networkId} initialized`);
+            }, 50);
+        }
+
+        function showSlide(index) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                }
+            });
+            
+            clearAnimations();
+            
+            // Initialize network for this slide if needed
+            if (index > 0) {
+                setTimeout(() => {
+                    initializeNetwork(index);
+                }, 100);
+            }
+            
+            updateSlideIndicator();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        function clearAnimations() {
+            animationTimeouts.forEach(timeout => clearTimeout(timeout));
+            animationTimeouts = [];
+            animationRunning = false;
+            document.getElementById('play-btn').textContent = 'Play Animation';
+            
+            // Clear animation classes
+            document.querySelectorAll('.word-circle').forEach(circle => {
+                circle.classList.remove('throb', 'disinhibited', 'novel');
+            });
+            
+            document.querySelectorAll('.connection').forEach(conn => {
+                conn.classList.remove('active', 'novel');
+            });
+            
+            // Remove dynamic elements
+            document.querySelectorAll('.disinhibition-hole, .background-activation').forEach(el => {
+                el.remove();
+            });
+            
+            const sequenceDisplay = document.getElementById('sequence-display');
+            if (sequenceDisplay) {
+                sequenceDisplay.classList.remove('visible');
+            }
+        }
+
+        function playAnimation() {
+            if (animationRunning) {
+                clearAnimations();
+                return;
+            }
+            
+            if (currentSlide === 0) return; // Title slide
+            
+            const networkId = `network${currentSlide}`;
+            const network = document.getElementById(networkId);
+            
+            if (!network) {
+                log(`Network ${networkId} not found`);
+                return;
+            }
+            
+            // Make sure network is initialized
+            if (!networksInitialized[currentSlide]) {
+                log(`Initializing ${networkId} before animation...`);
+                initializeNetwork(currentSlide);
+                setTimeout(() => {
+                    startAnimation();
+                }, 200);
+                return;
+            }
+            
+            startAnimation();
+        }
+
+        function startAnimation() {
+            animationRunning = true;
+            document.getElementById('play-btn').textContent = 'Stop';
+            
+            switch(currentSlide) {
+                case 1: animateStep1(); break;
+                case 2: animateStep2(); break;
+                case 3: animateStep3(); break;
+                case 4: animateStep4(); break;
+                case 5: animateStep5(); break;
+            }
+        }
+
+        function animateStep1() {
+            const network = document.getElementById('network1');
+            const words = network.querySelectorAll('.word-circle');
+            
+            words.forEach((circle, index) => {
+                const timeout = setTimeout(() => {
+                    circle.classList.add('throb');
+                    setTimeout(() => {
+                        circle.classList.remove('throb');
+                    }, 1000);
+                }, index * 300);
+                animationTimeouts.push(timeout);
+            });
+            
+            const finalTimeout = setTimeout(() => {
+                animationRunning = false;
+                document.getElementById('play-btn').textContent = 'Play Animation';
+            }, words.length * 300 + 1000);
+            animationTimeouts.push(finalTimeout);
+        }
+
+        function animateStep2() {
+            const network = document.getElementById('network2');
+            const payCircle = network.querySelector('#word-pay .word-circle');
+            const callCircle = network.querySelector('#word-a-call .word-circle');
+            const payCallConn = network.querySelector('#conn-pay-a-call');
+            
+            if (payCircle) payCircle.classList.add('throb');
+            
+            const timeout1 = setTimeout(() => {
+                if (payCallConn) payCallConn.classList.add('active');
+            }, 1000);
+            
+            const timeout2 = setTimeout(() => {
+                if (callCircle) callCircle.classList.add('throb');
+            }, 2000);
+            
+            const timeout3 = setTimeout(() => {
+                animationRunning = false;
+                document.getElementById('play-btn').textContent = 'Play Animation';
+            }, 5000);
+            
+            animationTimeouts.push(timeout1, timeout2, timeout3);
+        }
+
+        function animateStep3() {
+            const network = document.getElementById('network3');
+            const callCircle = network.querySelector('#word-a-call .word-circle');
+            const makeCircle = network.querySelector('#word-make .word-circle');
+            
+            if (callCircle) callCircle.classList.add('throb');
+            
+            const timeout1 = setTimeout(() => {
+                // Create disinhibition hole
+                const hole = document.createElement('div');
+                hole.className = 'disinhibition-hole';
+                hole.style.left = (words.make.x - 35) + 'px';
+                hole.style.top = (words.make.y - 35) + 'px';
+                network.appendChild(hole);
+            }, 1000);
+            
+            const timeout2 = setTimeout(() => {
+                // Create background activation particles
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => {
+                        const particle = document.createElement('div');
+                        particle.className = 'background-activation';
+                        const angle = (i / 6) * 2 * Math.PI;
+                        const startRadius = 150;
+                        const startX = words.make.x + Math.cos(angle) * startRadius;
+                        const startY = words.make.y + Math.sin(angle) * startRadius;
+                        particle.style.left = startX + 'px';
+                        particle.style.top = startY + 'px';
+                        network.appendChild(particle);
+                        
+                        setTimeout(() => particle.remove(), 3000);
+                    }, i * 200);
+                }
+            }, 2000);
+            
+            const timeout3 = setTimeout(() => {
+                if (makeCircle) makeCircle.classList.add('disinhibited');
+            }, 3000);
+            
+            const timeout4 = setTimeout(() => {
+                animationRunning = false;
+                document.getElementById('play-btn').textContent = 'Play Animation';
+            }, 6000);
+            
+            animationTimeouts.push(timeout1, timeout2, timeout3, timeout4);
+        }
+
+        function animateStep4() {
+            const network = document.getElementById('network4');
+            const makeCircle = network.querySelector('#word-make .word-circle');
+            const effortCircle = network.querySelector('#word-an-effort .word-circle');
+            const makeEffortConn = network.querySelector('#conn-make-an-effort');
+            
+            if (makeCircle) makeCircle.classList.add('disinhibited');
+            
+            const timeout1 = setTimeout(() => {
+                if (makeCircle) {
+                    makeCircle.classList.remove('disinhibited');
+                    makeCircle.classList.add('throb');
+                }
+                if (makeEffortConn) makeEffortConn.classList.add('active');
+            }, 1000);
+            
+            const timeout2 = setTimeout(() => {
+                if (effortCircle) effortCircle.classList.add('throb');
+            }, 2500);
+            
+            const timeout3 = setTimeout(() => {
+                animationRunning = false;
+                document.getElementById('play-btn').textContent = 'Play Animation';
+            }, 5000);
+            
+            animationTimeouts.push(timeout1, timeout2, timeout3);
+        }
+
+        function animateStep5() {
+            const network = document.getElementById('network5');
+            const payCircle = network.querySelector('#word-pay .word-circle');
+            const effortCircle = network.querySelector('#word-an-effort .word-circle');
+            const sequenceDisplay = network.querySelector('#sequence-display');
+            
+            if (payCircle) payCircle.classList.add('throb');
+            if (effortCircle) effortCircle.classList.add('throb');
+            
+            const timeout1 = setTimeout(() => {
+                const novelConn = createConnection('pay', 'an effort', network);
+                if (novelConn) {
+                    novelConn.classList.add('novel');
+                    network.appendChild(novelConn);
+                }
+            }, 1000);
+            
+            const timeout2 = setTimeout(() => {
+                if (payCircle) payCircle.classList.add('novel');
+                if (effortCircle) effortCircle.classList.add('novel');
+                if (sequenceDisplay) sequenceDisplay.classList.add('visible');
+            }, 2500);
+            
+            const timeout3 = setTimeout(() => {
+                animationRunning = false;
+                document.getElementById('play-btn').textContent = 'Play Animation';
+            }, 6000);
+            
+            animationTimeouts.push(timeout1, timeout2, timeout3);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                playAnimation();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSlideIndicator();
+        });
+    </script>
+</body>
+</html>
