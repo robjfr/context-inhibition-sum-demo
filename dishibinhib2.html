@@ -299,12 +299,38 @@
             font-size: 1.2rem;
             z-index: 1000;
         }
+        
+        .arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+        
+        .arrow-up {
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 16px solid #64ffda;
+        }
+        
+        .arrow-right {
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-left: 16px solid #bb86fc;
+        }
+        
+        .arrow-line {
+            position: absolute;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #bb86fc, transparent);
+            transform-origin: left center;
+        }
     </style>
 </head>
 <body>
     <div class="presentation-container">
         <div class="slide-indicator">
-            <span id="current-slide">1</span> / <span id="total-slides">7</span>
+            <span id="current-slide">1</span> / <span id="total-slides">9</span>
         </div>
         
         <!-- Slide 1: Title -->
@@ -411,6 +437,35 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Slide 8: Shared Context Words -->
+        <div class="slide">
+            <h2>Shared Context with "Pay"</h2>
+            <p>Many words share contexts with "pay", illustrating the broader network of possible continuations</p>
+            <div class="network-container" id="network7">
+                <div class="step-indicator">
+                    <strong>Context Sharing:</strong><br>
+                    • Multiple words can precede similar contexts<br>
+                    • "give", "devote", "direct", "turn" all share contexts<br>
+                    • Creates potential for cross-activation
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Triangular Sequence Patterns -->
+        <div class="slide">
+            <h2>Sequence of Triangular Patterns</h2>
+            <p>At every point in the sequence you'll have a tension between a tendency to continue along the strongest path, and a competing tendency fed by background Poisson activation/attention, to pull the sequence laterally, into "states".</p>
+            <div class="network-container" id="network8" style="height: 600px;">
+                <div class="step-indicator">
+                    <strong>Sequence Dynamics:</strong><br>
+                    • Each triangle represents potential branching<br>
+                    • Upward arrows show spread points<br>
+                    • Horizontal arrows show joint contexts<br>
+                    • Tension between continuation and lateral pull
+                </div>
+            </div>
+        </div>
     </div>
     
     <div class="controls">
@@ -421,7 +476,7 @@
 
     <script>
         let currentSlide = 0;
-        let totalSlides = 7;
+        let totalSlides = 9;
         let animationRunning = false;
         let animationTimeouts = [];
         let networksInitialized = {};
@@ -433,6 +488,36 @@
             attention: { x: 400, y: 180, isContext: true },
             'a call': { x: 400, y: 280, isContext: true },
             'an effort': { x: 400, y: 380, isContext: true }
+        };
+
+        // Slide 8: Shared context words (vertically stacked above pay)
+        const sharedContextWords = {
+            turn: { x: 150, y: 80, isContext: false },
+            direct: { x: 150, y: 130, isContext: false },
+            devote: { x: 150, y: 180, isContext: false },
+            give: { x: 150, y: 230, isContext: false },
+            pay: { x: 150, y: 280, isContext: false },
+            make: { x: 150, y: 380, isContext: false },
+            attention: { x: 400, y: 210, isContext: true },
+            'a call': { x: 400, y: 310, isContext: true },
+            'an effort': { x: 400, y: 410, isContext: true }
+        };
+
+        // Slide 9: Triangular sequence patterns (diamond pattern)
+        const sequenceWords = {
+            a: { x: 50, y: 300, isContext: false },
+            b: { x: 150, y: 200, isContext: true },
+            c: { x: 150, y: 400, isContext: true },
+            d: { x: 250, y: 300, isContext: false },
+            e: { x: 350, y: 200, isContext: true },
+            k: { x: 350, y: 400, isContext: true },
+            h: { x: 450, y: 300, isContext: false },
+            f: { x: 550, y: 200, isContext: true },
+            l: { x: 550, y: 400, isContext: true },
+            i: { x: 650, y: 300, isContext: false },
+            g: { x: 750, y: 200, isContext: true },
+            m: { x: 750, y: 400, isContext: true },
+            j: { x: 850, y: 300, isContext: false }
         };
 
         function updateSlideIndicator() {
@@ -505,27 +590,102 @@
                 return;
             }
             
-            Object.keys(words).forEach(name => {
-                const wordData = words[name];
-                const wordEl = createWord(name, wordData.x, wordData.y, wordData.isContext);
-                network.appendChild(wordEl);
-            });
+            let wordsToUse, connectionsToUse;
             
-            setTimeout(() => {
-                const connections = [
+            if (networkIndex === 7) {
+                // Slide 8: Shared context words
+                wordsToUse = sharedContextWords;
+                connectionsToUse = [
+                    ['turn', 'attention'], ['turn', 'a call'],
+                    ['direct', 'attention'], ['direct', 'a call'],
+                    ['devote', 'attention'], ['devote', 'a call'],
+                    ['give', 'attention'], ['give', 'a call'],
+                    ['pay', 'attention'], ['pay', 'a call'],
+                    ['make', 'a call'], ['make', 'an effort']
+                ];
+            } else if (networkIndex === 8) {
+                // Slide 9: Diamond pattern connections
+                wordsToUse = sequenceWords;
+                connectionsToUse = [
+                    ['a', 'b'], ['a', 'c'], ['b', 'd'], ['c', 'd'],
+                    ['d', 'e'], ['d', 'k'], ['e', 'h'], ['k', 'h'],
+                    ['h', 'f'], ['h', 'l'], ['f', 'i'], ['l', 'i'],
+                    ['i', 'g'], ['i', 'm'], ['g', 'j'], ['m', 'j']
+                ];
+            } else {
+                // Original slides
+                wordsToUse = words;
+                connectionsToUse = [
                     ['pay', 'attention'],
                     ['pay', 'a call'],
                     ['make', 'a call'],
                     ['make', 'an effort']
                 ];
-                
-                connections.forEach(([from, to]) => {
+            }
+            
+            Object.keys(wordsToUse).forEach(name => {
+                const wordData = wordsToUse[name];
+                const wordEl = createWord(name, wordData.x, wordData.y, wordData.isContext);
+                network.appendChild(wordEl);
+            });
+            
+            setTimeout(() => {
+                connectionsToUse.forEach(([from, to]) => {
                     const conn = createConnection(from, to, network);
                     if (conn) network.appendChild(conn);
                 });
                 
+                // Add arrows for slide 9
+                if (networkIndex === 8) {
+                    addSequenceArrows(network);
+                }
+                
                 networksInitialized[networkIndex] = true;
             }, 50);
+        }
+
+        function addSequenceArrows(network) {
+            // Add upward arrows above diamond spread points (above b, e, f, g)
+            const upwardArrowPositions = [
+                { x: 150, y: 180 }, // above b
+                { x: 350, y: 180 }, // above e
+                { x: 550, y: 180 }, // above f
+                { x: 750, y: 180 }  // above g
+            ];
+            
+            upwardArrowPositions.forEach(pos => {
+                const arrow = document.createElement('div');
+                arrow.className = 'arrow arrow-up';
+                arrow.style.left = (pos.x - 8) + 'px';
+                arrow.style.top = (pos.y - 16) + 'px';
+                network.appendChild(arrow);
+            });
+            
+            // Add horizontal arrows along sequence where triangles have joint context
+            // Between the main sequence nodes: a->d->h->i->j
+            const horizontalConnections = [
+                { from: { x: 75, y: 300 }, to: { x: 225, y: 300 } },   // a to d
+                { from: { x: 275, y: 300 }, to: { x: 425, y: 300 } },  // d to h
+                { from: { x: 475, y: 300 }, to: { x: 625, y: 300 } },  // h to i
+                { from: { x: 675, y: 300 }, to: { x: 825, y: 300 } }   // i to j
+            ];
+            
+            horizontalConnections.forEach(conn => {
+                const length = conn.to.x - conn.from.x;
+                const line = document.createElement('div');
+                line.className = 'arrow-line';
+                line.style.left = conn.from.x + 'px';
+                line.style.top = conn.from.y + 'px';
+                line.style.width = length + 'px';
+                network.appendChild(line);
+                
+                // Add arrow at end
+                const arrow = document.createElement('div');
+                arrow.className = 'arrow arrow-right';
+                arrow.style.left = (conn.to.x - 16) + 'px';
+                arrow.style.top = (conn.to.y - 8) + 'px';
+                network.appendChild(arrow);
+            });
         }
 
         function showSlide(index) {
